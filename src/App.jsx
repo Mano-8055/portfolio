@@ -560,7 +560,7 @@ function ProfileCard() {
     <aside className="hero-card" aria-label="Profile">
       <img src={profilePhoto} alt="Manobala S" className="hero-card-photo" width={340} height={255} />
       <div className="hero-card-body">
-        <p className="hero-card-name">Manobala S</p>
+        <p className="hero-card-name">Mano Bala S</p>
         <p className="hero-card-role">Software Engineer</p>
         <div className="hero-card-divider" />
         <p className="hero-card-detail">

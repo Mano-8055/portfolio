@@ -1,3 +1,60 @@
-/* Vite default reset — superseded by styles.css */
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; }
+/* ─── DESIGN TOKENS (ported from reference mechanics) ─────────────── */
+/* Kept framework-agnostic: custom properties only, no Tailwind
+   dependency added. The portfolio's existing Inter font (loaded in
+   index.html) stays; Geist/Geist Mono stacks are declared as tokens
+   for components that opt into them. */
+:root,
+[data-theme="dark"] {
+  --k: #000;
+  --w1: #e6e6e6;
+  --w2: #c4c4c4;
+  --g1: #757575;
+  --g2: #2e2e2e;
+  --o: #ff4d00; /* accent — active states & highlights only */
+  --maxw: 82.5rem;
+  --gutter: 16px;
+  --line: rgba(230, 230, 230, 0.085);
+  --line-soft: rgba(230, 230, 230, 0.05);
+  --sans: "Geist", "Geist Fallback", system-ui, -apple-system,
+    "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, SFMono-Regular,
+    Menlo, monospace;
+}
+[data-theme="light"] {
+  --k: #f8f7f4;
+  --w1: #3a3936;
+  --w2: #5e5c56;
+  --g1: #7a776e;
+  --g2: #c0bdb5;
+  --o: #c47f10;
+}
+
+/* ─── 12-COL GRID ─────────────────────────────────────────────────── */
+.grid-layout {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* ─── VITE DEFAULT RESET (kept) ───────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+
+/* ─── REDUCED MOTION ──────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

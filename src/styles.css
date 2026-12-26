@@ -109,9 +109,7 @@ body {
 .main {
   flex: 1;
   width: 100%;
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 0 2rem 6rem;
+  padding: 0 0 6rem;
 }
 
 /* ─── NAVBAR ─────────────────────────────────────────────────── */
@@ -128,6 +126,13 @@ body {
   padding: 0 2rem;
   background: transparent;
   border-bottom: 1px solid transparent;
+  --mx: 50%;
+  --my: 50%;
+  --lit: 0;
+  -webkit-backdrop-filter: blur(20px) saturate(120%);
+  backdrop-filter: blur(20px) saturate(120%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 38px rgba(0, 0, 0, 0.3);
 }
 
 /* Scroll Progress Bar */
@@ -328,7 +333,14 @@ body {
 }
 
 /* ─── PAGE ───────────────────────────────────────────────────── */
-.page { padding-top: 3.5rem; }
+.page {
+  padding-top: 3.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-left: 2rem;
+  padding-right: 2rem;
+  position: relative;
+}
 
 @keyframes page-in {
   from { opacity: 0; transform: translateY(8px); }
@@ -422,12 +434,19 @@ body {
 
 /* ─── HERO ───────────────────────────────────────────────────── */
 .hero {
+  position: relative;
   display: grid;
-  grid-template-columns: 1fr 480px;
+  grid-template-columns: 1fr;
   gap: 3rem;
   align-items: center;
   min-height: calc(100vh - var(--nav-h) - 4rem);
-  padding: 3rem 0 4rem;
+  padding: 4rem 0 5rem;
+}
+.art-wave {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
 }
 
 .hero-left { display: flex; flex-direction: column; }
@@ -1498,8 +1517,9 @@ a.contact-row-value:hover { color: var(--accent); }
 
 @media (max-width: 768px) {
   :root { --nav-h: 54px; }
-  .main { padding: 0 1.25rem 4rem; }
+  .main { padding: 0 0 4rem; }
   .navbar { padding: 0 1.25rem; }
+  .page { padding-left: 1.25rem; padding-right: 1.25rem; }
   .nav-center { display: none; }
   .hamburger { display: flex; }
   .footer { padding: 1.5rem 1.25rem; }
@@ -1522,7 +1542,8 @@ a.contact-row-value:hover { color: var(--accent); }
 }
 
 @media (max-width: 480px) {
-  .main { padding: 0 1rem 3rem; }
+  .main { padding: 0 0 3rem; }
+  .page { padding-left: 1rem; padding-right: 1rem; }
   .proj-featured { padding: 1.4rem; }
   .cert-row { padding: 1.1rem; }
   .hero-name { font-size: 2.6rem; }
@@ -1539,3 +1560,70 @@ a.contact-row-value:hover { color: var(--accent); }
   .hero-anim { animation: none; opacity: 1; }
   .page-wrap  { animation: none; }
 }
+
+/* ════════════════════════════════════════════════════════════════
+   PORTED MECHANICS (Sublevel reference — tokens & motion only,
+   no demo copy, no iframe, no GLB, no LandingPageFrame)
+════════════════════════════════════════════════════════════════ */
+
+.nav-glint {
+  position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  opacity: var(--lit); transition: opacity 0.4s ease;
+  -webkit-mask: radial-gradient(190px 96px at var(--mx) var(--my), #000 0%, rgba(0,0,0,0.55) 42%, transparent 70%);
+  mask: radial-gradient(190px 96px at var(--mx) var(--my), #000 0%, rgba(0,0,0,0.55) 42%, transparent 70%);
+}
+.nav-glint::before {
+  content: ""; position: absolute; left: 15px; right: 15px; top: 0; bottom: 0;
+  background: linear-gradient(90deg, rgba(255,255,255,0.55) 0 100%) top left / 100% 1px no-repeat,
+              linear-gradient(90deg, rgba(255,255,255,0.34) 0 100%) bottom left / 100% 1px no-repeat;
+}
+.nav-glint::after {
+  content: ""; position: absolute; top: 15px; bottom: 15px; left: 0; right: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,0.42) 0 100%) top left / 1px 100% no-repeat,
+              linear-gradient(180deg, rgba(255,255,255,0.42) 0 100%) top right / 1px 100% no-repeat;
+}
+
+/* ── Terminal HUD label ──────────────────────────────────────────── */
+.term-hud {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--o);
+  padding: 0.45rem 0.75rem;
+  border: 1px solid rgba(255, 77, 0, 0.35);
+  border-radius: 2px;
+  background: rgba(255, 77, 0, 0.06);
+}
+.term-hud .led {
+  width: 6px; height: 6px; border-radius: 9999px;
+  background: var(--o); box-shadow: 0 0 8px rgba(255, 77, 0, 0.7);
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+.term-hud .cur {
+  width: 6px; height: 11px; background: var(--o);
+  animation: blink 1s steps(2) infinite;
+}
+
+/* ── Drawing hairlines (data-line) ───────────────────────────────── */
+[data-line], .rule {
+  position: relative;
+  height: 1px; width: 100%; display: block;
+  background: var(--line); border: 0;
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 1.1s cubic-bezier(0.16, 0.84, 0.24, 1);
+}
+[data-line].line-in, .rule.line-in { transform: scaleX(1); }
+
+/* Terminal cursor blink / pulse (used by term-hud) */
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes pulse { 50% { opacity: 0.5; } }
+
+/* menu-open body lock (Escape closes the drawer) */
+body.menu-open { overflow: hidden; }
+

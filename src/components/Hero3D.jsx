@@ -1,6 +1,20 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, useEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
+
+/* ─── Off-screen / tab-hidden pausing ─────────────────────────────── */
+let isPaused = false;
+const listeners = new Set();
+export function setPaused(p) {
+  if (isPaused === p) return;
+  isPaused = p;
+  listeners.forEach((fn) => fn(p));
+}
+export function onPauseChange(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+const pausedFrame = (cb) => (_, dt) => { if (!isPaused) cb(_, dt); };
 
 /* ─── Seeded random for consistent particle positions ─────────────── */
 function seededRandom(seed) {
@@ -40,7 +54,7 @@ function Particles({ count = 60, isDark }) {
   const ref = useRef();
   const time = useRef(0);
 
-  useFrame((_, dt) => {
+  useFrame(pausedFrame((_, dt) => {
     time.current += dt;
     const pos = ref.current.geometry.attributes.position.array;
     for (let i = 0; i < count; i++) {
@@ -48,7 +62,7 @@ function Particles({ count = 60, isDark }) {
       pos[i * 3 + 1] = y + Math.sin(time.current * 0.5 + i) * 0.002;
     }
     ref.current.geometry.attributes.position.needsUpdate = true;
-  });
+  }));
 
   return (
     <points ref={ref}>
@@ -73,11 +87,11 @@ function HeroIcosahedron({ isDark }) {
   const meshRef = useRef();
   const [hovered, setHovered] = useState(false);
 
-  useFrame((_, dt) => {
+  useFrame(pausedFrame((_, dt) => {
     if (!meshRef.current) return;
     meshRef.current.rotation.x += dt * 0.12;
     meshRef.current.rotation.y += dt * 0.08;
-  });
+  }));
 
   const accent = isDark ? "#E8A838" : "#C47F10";
   const metal = isDark ? "#B8B4AA" : "#8A8680";
@@ -186,6 +200,23 @@ export default function Hero3DCanvas({ isDark, className = "" }) {
   };
 
   const hasWebGL = typeof window !== "undefined" ? checkWebGL() : true;
+  const wrapRef = useRef(null);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([e]) => setPaused(!e.isIntersecting),
+      { rootMargin: "300px 0%" }
+    );
+    obs.observe(el);
+    const onVis = () => setPaused(document.visibilityState !== "visible");
+    window.addEventListener("visibilitychange", onVis);
+    return () => {
+      obs.disconnect();
+      window.removeEventListener("visibilitychange", onVis);
+    };
+  }, []);
 
   if (prefersReduced || !hasWebGL) {
     return (
@@ -215,7 +246,7 @@ export default function Hero3DCanvas({ isDark, className = "" }) {
   }
 
   return (
-    <div className={`hero-3d-canvas ${className}`} style={{ width: "100%", aspectRatio: "1 / 1", maxWidth: "420px" }}>
+    <div ref={wrapRef} className={`hero-3d-canvas ${className}`} style={{ width: "100%", aspectRatio: "1 / 1", maxWidth: "420px" }}>
       <Canvas
         camera={{ position: [0, 0, 6], fov: 35 }}
         gl={{ antialias: true, alpha: true, preserveDrawingBuffer: false }}
@@ -223,7 +254,6 @@ export default function Hero3DCanvas({ isDark, className = "" }) {
         onCreated={({ gl }) => {
           gl.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         }}
-        fallback={<div className="hero-3d-loading" style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}><div className="hero-3d-spinner" style={{ "--accent": isDark ? "#E8A838" : "#C47F10" }} /></div>}
       >
         <Hero3DScene isDark={isDark} />
         <OrbitControls
