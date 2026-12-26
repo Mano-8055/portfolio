@@ -10,7 +10,6 @@ import {
 } from "react-router-dom";
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
-import { useTheme } from "./context/useTheme";
 import GitHubHeatmap from "./components/GitHubHeatmap";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -19,7 +18,6 @@ gsap.registerPlugin(ScrollTrigger);
 import "./styles.css";
 import profilePhoto from "./assets/manobala.jpg";
 
-import Hero3D from "./components/Hero3D.lazy";
 import { preloadHero3D } from "./components/Hero3D.preload";
 
 /* ─── LENIS SMOOTH SCROLL ─────────────────────────────────────── */
@@ -158,38 +156,6 @@ function ParallaxLayer({ children, speed = 0.3, className = "", style }) {
   return <div ref={ref} className={className} style={{ willChange: "transform", ...style }}>{children}</div>;
 }
 
-/* ─── FLOATING BLOBS BACKGROUND ────────────────────────────────── */
-function FloatingBlobs({ className = "", count = 3 }) {
-  const refs = useRef([]);
-  useEffect(() => {
-    if (prefersReduced) return;
-    const ctx = gsap.context(() => {
-      refs.current.forEach((ref, i) => {
-        if (!ref) return;
-        gsap.to(ref, {
-          x: gsap.utils.random(-40, 40),
-          y: gsap.utils.random(-40, 40),
-          rotation: gsap.utils.random(-15, 15),
-          scale: gsap.utils.random(0.9, 1.1),
-          duration: gsap.utils.random(8, 15),
-          ease: "sine.inOut",
-          repeat: -1,
-          yoyo: true,
-          delay: i * 0.5,
-        });
-      });
-    });
-    return () => ctx.revert();
-  }, []);
-  return (
-    <div className={`floating-blobs ${className}`} aria-hidden="true">
-      {[...Array(count)].map((_, i) => (
-        <div key={i} ref={(el) => (refs.current[i] = el)} className="blob" />
-      ))}
-    </div>
-  );
-}
-
 /* ─── COUNTER ANIMATION ────────────────────────────────────────── */
 function Counter({ end, duration = 2, className = "", style, suffix = "", prefix = "" }) {
   const ref = useRef(null);
@@ -249,30 +215,6 @@ function Icon({ children, size = 16, ...rest }) {
   );
 }
 
-/* ─── MOON / SUN ICONS ────────────────────────────────────────── */
-function IconMoon() {
-  return (
-    <Icon>
-      <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
-    </Icon>
-  );
-}
-function IconSun() {
-  return (
-    <Icon>
-      <circle cx="12" cy="12" r="5" />
-      <line x1="12" y1="1" x2="12" y2="3" />
-      <line x1="12" y1="21" x2="12" y2="23" />
-      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-      <line x1="1" y1="12" x2="3" y2="12" />
-      <line x1="21" y1="12" x2="23" y2="12" />
-      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-    </Icon>
-  );
-}
-
 /* ─── APP ROOT ─────────────────────────────────────────────────── */
 function App() {
   useLenis();
@@ -293,20 +235,16 @@ function App() {
 }
 
 /* ─── PAGE WRAP ───────────────────────────────────────────────── */
-function PageWrap({ children }) {
-  return <div className="page-wrap">{children}</div>;
-}
-
 function PageRoutes() {
   const location = useLocation();
   return (
     <Routes location={location} key={location.pathname}>
-      <Route path="/" element={<PageWrap><Home /></PageWrap>} />
-      <Route path="/projects" element={<PageWrap><Projects /></PageWrap>} />
-      <Route path="/ui-ux" element={<PageWrap><UIUXDesign /></PageWrap>} />
-      <Route path="/skills" element={<PageWrap><Skills /></PageWrap>} />
-      <Route path="/certifications" element={<PageWrap><Certifications /></PageWrap>} />
-      <Route path="/contact" element={<PageWrap><Contact /></PageWrap>} />
+      <Route path="/" element={<Home />} />
+      <Route path="/projects" element={<Projects />} />
+      <Route path="/ui-ux" element={<UIUXDesign />} />
+      <Route path="/skills" element={<Skills />} />
+      <Route path="/certifications" element={<Certifications />} />
+      <Route path="/contact" element={<Contact />} />
     </Routes>
   );
 }
@@ -340,7 +278,6 @@ const NAV_LINKS = [
 function Navbar() {
   const [open, setOpen] = useState(false);
   const scrolled = useScrolled(60);
-  const { theme, toggle } = useTheme();
   const scrollProgress = useScrollProgress();
 
   return (
@@ -368,14 +305,6 @@ function Navbar() {
 
         {/* Right controls */}
         <div className="nav-right">
-          <button
-            className="theme-toggle"
-            onClick={toggle}
-            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-            title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-          >
-            {theme === "dark" ? <IconSun /> : <IconMoon />}
-          </button>
           <button
             className="hamburger"
             onClick={() => setOpen((p) => !p)}
@@ -412,7 +341,7 @@ function Navbar() {
             >
               <div className="drawer-header">
                 <span className="nav-logo">Manobala S</span>
-                <button className="drawer-close" onClick={() => setOpen(false)} aria-label="Close menu">✕</button>
+                <button className="drawer-close" onClick={() => setOpen(false)} aria-label="Close menu"><Icon size={16}><path d="M18 6L6 18M6 6l12 12" /></Icon></button>
               </div>
               <div className="drawer-links">
                 {NAV_LINKS.map((l) => (
@@ -427,12 +356,7 @@ function Navbar() {
                   </NavLink>
                 ))}
               </div>
-              <div className="drawer-footer">
-                <span className="drawer-footer-label">Theme</span>
-                <button className="theme-toggle" onClick={toggle} aria-label="Toggle theme">
-                  {theme === "dark" ? <IconSun /> : <IconMoon />}
-                </button>
-              </div>
+              <div className="drawer-footer" />
             </Motion.nav>
           </>
         )}
@@ -486,8 +410,6 @@ function Home() {
 
 /* ─── HERO ─────────────────────────────────────────────────────── */
 function HeroSection() {
-  const { theme } = useTheme();
-  const isDark = theme === "dark";
   const [preloaded, setPreloaded] = useState(false);
 
   const handleMouseEnter = () => {
@@ -499,9 +421,6 @@ function HeroSection() {
 
   return (
     <>
-      {/* Floating background blobs */}
-      <FloatingBlobs count={3} />
-
       <section className="hero" aria-label="Introduction" onMouseEnter={handleMouseEnter}>
         {/* Left */}
         <GSAPReveal stagger={0.1} y={30} duration={1} ease="power3.out">
@@ -512,7 +431,7 @@ function HeroSection() {
             <p className="hero-desc">
               I build web applications with React, work with Python and Java on the
               backend, and spend time on the design side in Figma. Currently in my
-              third year, looking for internship opportunities.
+              FINAL year, looking for internship opportunities.
             </p>
             <div className="hero-actions">
               <a
@@ -541,13 +460,6 @@ function HeroSection() {
                 <a href="https://github.com/Mano-8055" target="_blank" rel="noreferrer" style={{ color: "inherit" }}>github.com/Mano-8055</a>
               </span>
             </div>
-          </div>
-        </GSAPReveal>
-
-        {/* Right — Interactive 3D Hero with React Three Fiber */}
-        <GSAPReveal y={40} duration={1.2} delay={0.2}>
-          <div className="hero-anim">
-            <Hero3D isDark={isDark} />
           </div>
         </GSAPReveal>
       </section>
@@ -647,32 +559,26 @@ const SERVICES = [
   {
     title: "Frontend Development",
     desc: "React applications with clean component architecture, responsive layouts, and accessible interfaces.",
-    icon: <Icon><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></Icon>,
   },
   {
     title: "Backend & Databases",
     desc: "REST APIs with Node.js and PHP, relational data in MySQL, document storage in MongoDB.",
-    icon: <Icon><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" /><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3" /></Icon>,
   },
   {
     title: "UI/UX Design",
     desc: "Wireframes and prototypes in Figma, from rough flows through to component-level design handoffs.",
-    icon: <Icon><polygon points="12 2 2 7 12 12 22 7 12 2" /><polyline points="2 17 12 22 22 17" /><polyline points="2 12 12 17 22 12" /></Icon>,
   },
   {
     title: "Deep Learning",
     desc: "Neural network architectures and training pipelines. NVIDIA DLI certified.",
-    icon: <Icon><rect x="5" y="5" width="14" height="14" rx="1" /><rect x="9" y="9" width="6" height="6" /><line x1="9" y1="2" x2="9" y2="5" /><line x1="15" y1="2" x2="15" y2="5" /><line x1="9" y1="19" x2="9" y2="22" /><line x1="15" y1="19" x2="15" y2="22" /><line x1="2" y1="9" x2="5" y2="9" /><line x1="2" y1="15" x2="5" y2="15" /><line x1="19" y1="9" x2="22" y2="9" /><line x1="19" y1="15" x2="22" y2="15" /></Icon>,
   },
   {
     title: "Cloud Fundamentals",
     desc: "Core Azure services, infrastructure concepts, and cloud architecture. Microsoft AZ-900 certified.",
-    icon: <Icon><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" /></Icon>,
   },
   {
     title: "Dev Tooling",
     desc: "Git, VS Code, npm, and the tooling around building, linting, and deploying web projects.",
-    icon: <Icon><polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" /></Icon>,
   },
 ];
 
@@ -684,9 +590,12 @@ function WhatIDoSection() {
         <h2 className="section-title" id="whatido-heading">What I work on</h2>
       </GSAPReveal>
       <GSAPReveal stagger={0.12} y={30} delay={0.1} duration={0.7} className="services-grid" style={{ marginTop: "1.5rem" }}>
-        {SERVICES.map((s) => (
+        {SERVICES.map((s, i) => (
           <div key={s.title} className="service-item">
-            <div className="service-icon">{s.icon}</div>
+            <div className="service-cell-head">
+              <span className="service-index">{String(i + 1).padStart(2, "0")}</span>
+              <span className="service-status-dot" aria-hidden="true" />
+            </div>
             <p className="service-title">{s.title}</p>
             <p className="service-desc">{s.desc}</p>
           </div>
@@ -1073,15 +982,18 @@ function UIUXDesign() {
           <p className="section-label">Process</p>
           <h2 className="section-title" style={{ fontSize: "1.25rem" }}>How I work</h2>
         </GSAPReveal>
-        <GSAPReveal stagger={0.12} y={30} delay={0.1} duration={0.7} className="uiux-process-grid" style={{ marginTop: "1.25rem" }}>
+        <div className="uiux-process-grid">
           {DESIGN_PROCESS.map((p) => (
             <div key={p.num} className="uiux-step">
-              <p className="uiux-step-num">{p.num}</p>
+              <div className="uiux-step-head">
+                <span className="uiux-step-num">{p.num}</span>
+                <span className="uiux-step-dot" aria-hidden="true" />
+              </div>
               <p className="uiux-step-title">{p.title}</p>
               <p className="uiux-step-desc">{p.desc}</p>
             </div>
           ))}
-        </GSAPReveal>
+        </div>
       </section>
 
       <section className="section-sm">
@@ -1112,14 +1024,14 @@ function UIUXDesign() {
           <p className="section-label">Tools</p>
           <h2 className="section-title" style={{ fontSize: "1.25rem" }}>What I use</h2>
         </GSAPReveal>
-        <GSAPReveal stagger={0.12} y={20} delay={0.1} duration={0.6} className="uiux-tools" style={{ marginTop: "1.25rem" }}>
+        <div className="uiux-tools">
           {DESIGN_TOOLS.map((t) => (
             <div key={t} className="uiux-tool-item">
               <span className="uiux-tool-dot" />
               <span className="uiux-tool-name">{t}</span>
             </div>
           ))}
-        </GSAPReveal>
+        </div>
       </section>
     </div>
   );
