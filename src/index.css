@@ -20,14 +20,6 @@
   --mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, SFMono-Regular,
     Menlo, monospace;
 }
-[data-theme="light"] {
-  --k: #f8f7f4;
-  --w1: #3a3936;
-  --w2: #5e5c56;
-  --g1: #7a776e;
-  --g2: #c0bdb5;
-  --o: #c47f10;
-}
 
 /* ─── 12-COL GRID ─────────────────────────────────────────────────── */
 .grid-layout {

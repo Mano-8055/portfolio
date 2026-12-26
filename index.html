@@ -14,12 +14,11 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <!-- Prevent flash of wrong theme -->
+    <!-- Prevent flash of wrong theme (dark mode only) -->
     <script>
       (function () {
-        var saved = localStorage.getItem("theme");
-        var preferred = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        document.documentElement.setAttribute("data-theme", saved || preferred);
+        document.documentElement.setAttribute("data-theme", "dark");
+        localStorage.setItem("theme", "dark");
       })();
     </script>
   </head>
